@@ -10,7 +10,7 @@ import {RoundedBoxGeometry} from '/node_modules/three/examples/jsm/geometries/Ro
 export {THREE,RoundedBoxGeometry};
 export const W=1080,H=1920;
 export const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
-renderer.setSize(W,H,false);renderer.setPixelRatio(1);
+export const SS=1.5;renderer.setSize(W*SS,H*SS,false);renderer.setPixelRatio(1);
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=0.85;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -19,12 +19,12 @@ const pmrem=new THREE.PMREMGenerator(renderer);
 export const envTex=pmrem.fromScene(new RoomEnvironment(),0.04).texture;
 
 // post-processing
-const composer=new EffectComposer(renderer);
+const composer=new EffectComposer(renderer);composer.setSize(W*SS,H*SS);
 const renderPass=new RenderPass(new THREE.Scene(),camera);composer.addPass(renderPass);
 const bokeh=new BokehPass(new THREE.Scene(),camera,{focus:3,aperture:0.0,maxblur:0.006});composer.addPass(bokeh);
-const bloom=new UnrealBloomPass(new THREE.Vector2(W/2,H/2),0.1,0.4,1.0);composer.addPass(bloom);
+const bloom=new UnrealBloomPass(new THREE.Vector2(W*SS/2,H*SS/2),0.06,0.3,1.0);composer.addPass(bloom);
 composer.addPass(new OutputPass());
-export function renderShot(scene,{focus=null,aperture=0.0012,maxblur=0.008,bloomS=0.1}={}){
+export function renderShot(scene,{focus=null,aperture=0.0012,maxblur=0.008,bloomS=0.06}={}){
   renderPass.scene=scene;bokeh.scene=scene;
   if(focus===null){bokeh.enabled=false;}else{bokeh.enabled=true;bokeh.uniforms.focus.value=focus;bokeh.uniforms.aperture.value=aperture;bokeh.uniforms.maxblur.value=maxblur;}
   bloom.strength=bloomS;

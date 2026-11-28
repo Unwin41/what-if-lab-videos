@@ -357,13 +357,15 @@ window.drawFrame=function(T){
   // punch-in: alternate framing on every caption change inside a shot
   const ci=chunkIndex(T);if(i!==lastShot){punch=1;lastShot=i;lastChunk=ci;}else if(ci!==lastChunk){punch=punch===1?0.88:1;lastChunk=ci;}
   C.camera.fov*=punch;C.camera.updateProjectionMatrix();
+  if(!(T>=0.9&&T<1.75))r.focus=null;else r.aperture=Math.min(r.aperture||0.002,0.0015);
+  if(r.bloomS)r.bloomS=Math.min(r.bloomS,0.5);
   C.renderShot(r.sc,r);
-  O.globalAlpha=1;O.drawImage(C.renderer.domElement,0,0);
+  O.globalAlpha=1;O.imageSmoothingEnabled=true;O.imageSmoothingQuality='high';O.drawImage(C.renderer.domElement,0,0,W,H);
   const cutAge=T<0.9?T:(i>=0?Told-SH[i].t0:9);
   if(cutAge<0.067){O.fillStyle=`rgba(255,255,255,${0.2*(1-cutAge/0.067)})`;O.fillRect(0,0,W,H);}
   vignette(0.5);
   overlays(Told,T);
-  hook(T<0.9?0:Told);if(T>=0.9)hud(Told);captions(T);grain(T,0.05);
+  hook(T<0.9?0:Told);if(T>=0.9)hud(Told);captions(T);
 };
 window.SHOT_TIMES=SH.map(s=>s.t0);
 window.ready=document.fonts.load('700 50px P').then(()=>document.fonts.load('400 50px P')).then(()=>new Promise(r=>setTimeout(r,300)));
