@@ -318,15 +318,15 @@ function captions(T){
   let ci=-1;for(let i=0;i<CH.length;i++){const st=CH[i][0][1];const en=i+1<CH.length?Math.min(CH[i+1][0][1],CH[i][CH[i].length-1][2]+0.8):CH[i][CH[i].length-1][2]+1.0;if(T>=st-0.05&&T<en){ci=i;break;}}
   if(ci<0)return;const ch=CH[ci];const words=ch.map(w=>w[0].toUpperCase());
   let size=100;O.font=`700 ${size}px P`;let sp=O.measureText(' ').width;
-  let tot=words.reduce((a,w)=>a+O.measureText(w).width,0)+sp*(words.length-1);
-  if(tot>960){size=Math.floor(size*960/tot);O.font=`700 ${size}px P`;sp=O.measureText(' ').width;tot=words.reduce((a,w)=>a+O.measureText(w).width,0)+sp*(words.length-1);}
+  const KS=w=>KEYW.has(w.replace(/[^A-Z0-9]/g,''))?1.15:1;
+  let tot=words.reduce((a,w)=>a+O.measureText(w).width*KS(w),0)+sp*(words.length-1);
+  if(tot>960){size=Math.floor(size*960/tot);O.font=`700 ${size}px P`;sp=O.measureText(' ').width;tot=words.reduce((a,w)=>a+O.measureText(w).width*KS(w),0)+sp*(words.length-1);}
   const k=Math.min(1,(T-ch[0][1]+0.05)/0.12);const sc=0.8+0.2*back(Math.max(0,k));
   O.save();O.translate(540,1470);O.scale(sc,sc);O.textAlign='left';O.textBaseline='middle';let x=-tot/2;
   words.forEach((w,j)=>{const active=T>=ch[j][1]-0.03&&(j==words.length-1||T<ch[j+1][1]-0.03);const key=KEYW.has(w.replace(/[^A-Z0-9]/g,''));
     const ww=O.measureText(w).width;
-    if(key){const kp=back(prog(T,ch[j][1]-0.03,ch[j][1]+0.2));O.save();O.translate(x+ww/2,0);O.rotate(-0.04);O.scale(0.6+0.55*kp,0.6+0.55*kp);capText(w,-ww/2,0,size,'#ff4d4d');O.restore();}
-    else capText(w,x,0,size,active?'#ffe066':'#ffffff');
-    O.font=`700 ${size}px P`;x+=ww+sp;});
+    if(key){const kp=back(prog(T,ch[j][1]-0.03,ch[j][1]+0.2));O.save();O.translate(x+ww*1.15/2,0);O.rotate(-0.04);O.scale(0.6+0.55*kp,0.6+0.55*kp);capText(w,-ww/2,0,size,'#ff4d4d');O.restore();O.font=`700 ${size}px P`;x+=ww*1.15+sp;}
+    else{capText(w,x,0,size,active?'#ffe066':'#ffffff');O.font=`700 ${size}px P`;x+=ww+sp;}});
   O.restore();
 }
 function hook(T){const a=1-prog(T,4.3,4.6);if(a<=0)return;O.save();O.globalAlpha=a;O.textAlign='center';O.textBaseline='middle';O.lineJoin='round';
